@@ -7,7 +7,6 @@ export const createCardElement = (
 ) => {
   const cardElement = getTemplate();
   const likeButton = cardElement.querySelector(".card__like-button");
-  const likeCount = cardElement.querySelector(".card__like-count");
   const deleteButton = cardElement.querySelector(".card__control-button_type_delete");
   const infoButton = cardElement.querySelector(".card__control-button_type_info");
   const cardImage = cardElement.querySelector(".card__image");
@@ -16,13 +15,9 @@ export const createCardElement = (
   cardImage.src = data.link;
   cardImage.alt = data.name;
   cardElement.querySelector(".card__title").textContent = data.name;
-  likeCount.textContent = data.likes?.length || 0;
+  updateCardLike(cardElement, data, userId);
 
-  if (data.likes?.some((user) => user._id === userId)) {
-    likeButton.classList.add("card__like-button_is-active");
-  }
-
-  if (data.owner?._id !== userId) {
+  if (data.owner._id !== userId) {
     deleteButton.remove();
   } else {
     deleteButton.addEventListener("click", () => onDeleteCard(cardElement, data._id));
@@ -54,4 +49,8 @@ export const updateCardLike = (cardElement, cardData, userId) => {
     cardData.likes.some((user) => user._id === userId),
   );
   likeCount.textContent = cardData.likes.length;
+};
+
+export const removeCardElement = (cardElement) => {
+  cardElement.remove();
 };

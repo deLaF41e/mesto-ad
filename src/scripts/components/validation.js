@@ -19,6 +19,10 @@ const hideInputError = (formElement, inputElement, config) => {
 };
 
 const checkInputValidity = (formElement, inputElement, config) => {
+  inputElement.setCustomValidity("");
+  if (inputElement.validity.patternMismatch) {
+    inputElement.setCustomValidity(inputElement.dataset.errorMessage);
+  }
   if (!inputElement.validity.valid) {
     showInputError(formElement, inputElement, config);
   } else {
@@ -58,9 +62,11 @@ export const enableValidation = (config) => {
 };
 
 export const clearValidation = (formElement, config) => {
-  formElement.reset();
   formElement.querySelectorAll(config.inputSelector).forEach((inputElement) => {
+    inputElement.setCustomValidity("");
     hideInputError(formElement, inputElement, config);
   });
-  toggleButtonState(formElement, config);
+  const buttonElement = formElement.querySelector(config.submitButtonSelector);
+  buttonElement.disabled = true;
+  buttonElement.classList.add(config.inactiveButtonClass);
 };
