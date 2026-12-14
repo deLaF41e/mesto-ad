@@ -255,4 +255,7 @@ Promise.all([getCardList(), getUserInfo()])
     renderProfile(user);
     renderCards(cards);
   })
-  .catch(console.log);
+  .catch((error) => {
+  console.warn("Не удалось загрузить профиль и карточки:", error);
+  renderCards([]);
+});
