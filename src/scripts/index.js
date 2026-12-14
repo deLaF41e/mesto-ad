@@ -9,6 +9,7 @@ import {
 } from "./components/api.js";
 import {
   createCardElement,
+  removeCardElement,
   updateCardLike,
 } from "./components/card.js";
 import {
@@ -65,7 +66,6 @@ const validationConfig = {
 };
 
 let currentUser;
-let currentCards = [];
 
 const setButtonText = (form, text) => {
   const button = form.querySelector(".popup__button");
@@ -100,19 +100,19 @@ const renderProfile = (user) => {
   avatarImage.src = avatarUrl;
 };
 
+const createCard = (data) =>
+  createCardElement(data, {
+    userId: currentUser._id,
+    onPreviewPicture: handlePreviewPicture,
+    onLikeIcon: handleLike,
+    onDeleteCard: handleDeleteCard,
+    onInfo: handleInfo,
+  });
+
 const renderCards = (cards) => {
-  currentCards = cards;
   placesWrap.replaceChildren();
   cards.forEach((data) => {
-    placesWrap.append(
-      createCardElement(data, {
-        userId: currentUser._id,
-        onPreviewPicture: handlePreviewPicture,
-        onLikeIcon: handleLike,
-        onDeleteCard: handleDeleteCard,
-        onInfo: handleInfo,
-      }),
-    );
+    placesWrap.append(createCard(data));
   });
 };
 
@@ -124,7 +124,7 @@ const handleLike = (cardElement, cardId, isLiked) => {
 
 const handleDeleteCard = (cardElement, cardId) => {
   removeCard(cardId)
-    .then(() => cardElement.remove())
+    .then(() => removeCardElement(cardElement))
     .catch(console.log);
 };
 
@@ -163,17 +163,17 @@ const createUserPreview = (user) => {
 const handleInfo = (cardId) => {
   getCardList()
     .then((cards) => {
-      currentCards = cards;
       const card = cards.find((item) => item._id === cardId);
       if (!card) return;
 
-      infoTitle.textContent = `Статистика карточки «${card.name}»`;
+      infoTitle.textContent = "Информация о карточке";
       infoDefinition.replaceChildren(
-        createDefinition("Автор", card.owner.name),
-        createDefinition("Дата создания", formatDate(card.createdAt)),
-        createDefinition("Количество лайков", String(card.likes.length)),
+        createDefinition("Описание:", card.name),
+        createDefinition("Дата создания:", formatDate(card.createdAt)),
+        createDefinition("Владелец:", card.owner.name),
+        createDefinition("Количество лайков:", String(card.likes.length)),
       );
-      infoText.textContent = "Пользователи, поставившие лайк";
+      infoText.textContent = "Лайкнули:";
       infoUserList.replaceChildren(...card.likes.map(createUserPreview));
       openModalWindow(infoModalWindow);
     })
@@ -215,16 +215,7 @@ const handleCardFormSubmit = (evt) => {
 
   addCard({ name: cardNameInput.value, link: cardLinkInput.value })
     .then((card) => {
-      placesWrap.prepend(
-        createCardElement(card, {
-          userId: currentUser._id,
-          onPreviewPicture: handlePreviewPicture,
-          onLikeIcon: handleLike,
-          onDeleteCard: handleDeleteCard,
-          onInfo: handleInfo,
-        }),
-      );
-      currentCards = [card, ...currentCards];
+      placesWrap.prepend(createCard(card));
       closeModalWindow(cardFormModalWindow);
     })
     .catch(console.log)
@@ -243,11 +234,13 @@ openProfileFormButton.addEventListener("click", () => {
 });
 
 profileAvatar.addEventListener("click", () => {
+  avatarForm.reset();
   clearValidation(avatarForm, validationConfig);
   openModalWindow(avatarFormModalWindow);
 });
 
 openCardFormButton.addEventListener("click", () => {
+  cardForm.reset();
   clearValidation(cardForm, validationConfig);
   openModalWindow(cardFormModalWindow);
 });
